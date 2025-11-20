@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Manual de Semaforos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        /* Formulario para agregar semáforos */
+        .add-form {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 10px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        /* Lista de semáforos */
+        .traffic-lights-container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .traffic-light-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 5px solid #e74c3c;
+            transition: all 0.3s ease;
+        }
+        
+        .traffic-light-item.green {
+            border-left-color: #27ae60;
+            background: #e8f6f3;
+        }
+        
+        .traffic-light-item.yellow {
+            border-left-color: #f39c12;
+            background: #fef9e7;
+        }
+        
+        .traffic-light-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .light-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .light-status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+            color: white;
+            font-size: 0.9em;
+        }
+        
+        .status-green {
+            background: #27ae60;
+        }
+        
+        .status-yellow {
+            background: #f39c12;
+        }
+        
+        .status-red {
+            background: #e74c3c;
+        }
+        
+        .light-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .light-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .countdown {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .delete-btn {
+            background: #95a5a6;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        
+        .no-lights {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🚦 Control Manual de Semaforos</h1>
+            <p>Agregá semáforos y controlá sus estados manualmente</p>
+        </header>
+
+        <!-- Formulario para agregar semáforos -->
+        <div class="add-form">
+            <h3>➕ Agregar Nuevo Semaforo</h3>
+            <div class="form-group">
+                <label for="lightName">Nombre del Semaforo:</label>
+                <input type="text" id="lightName" placeholder="Ej: Semaforo Central, Rotonda Masaya..." maxlength="30">
+            </div>
+            <div class="form-group">
+                <label for="lightLocation">Ubicación (opcional):</label>
+                <input type="text" id="lightLocation" placeholder="Ej: Frente al mall, Calle principal...">
+            </div>
+            <div class="form-group">
+                <label for="initialStatus">Estado Inicial:</label>
+                <select id="initialStatus">
+                    <option value="green">🟢 Verde</option>
+                    <option value="yellow">🟡 Amarillo</option>
+                    <option value="red">🔴 Rojo</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="addTrafficLight()">
+                ➕ Agregar Semaforo
+            </button>
+        </div>
+
+        <!-- Lista de semáforos -->
+        <div class="traffic-lights-container">
+            <h3>📊 Tus Semaforos</h3>
+            <div id="trafficLightsList">
+                <div class="no-lights">No hay semáforos agregados todavía</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let trafficLights = JSON.parse(localStorage.getItem('trafficLights')) || [];
+        let timers = {};
+
+        // Cargar semáforos al iniciar
+        function loadTrafficLights() {
+            const list = document.getElementById('trafficLightsList');
+            
+            if (trafficLights.length === 0) {
+                list.innerHTML = '<div class="no-lights">No hay semáforos agregados todavía</div>';
+                return;
+            }
+
+            list.innerHTML = '';
+            
+            trafficLights.forEach((light, index) => {
+                const lightElement = document.createElement('div');
+                lightElement.className = `traffic-light-item ${light.status}`;
+                
+                lightElement.innerHTML = `
+                    <div class="traffic-light-header">
+                        <div class="light-name">${light.name}</div>
+                        <div class="light-status status-${light.status}">
+                            ${getStatusText(light.status).toUpperCase()}
+                        </div>
+                    </div>
+                    
+                    ${light.location ? `<div style="color: #666; margin-bottom: 10px;">📍 ${light.location}</div>` : ''}
+                    
+                    <div class="light-controls">
+                        <button class="btn btn-success" onclick="changeLightStatus(${index}, 'green')">
+                            🟢 Verde
+                        </button>
+                        <button class="btn btn-warning" onclick="changeLightStatus(${index}, 'yellow')">
+                            🟡 Amarillo
+                        </button>
+                        <button class="btn btn-danger" onclick="changeLightStatus(${index}, 'red')">
+                            🔴 Rojo
+                        </button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="timeInput${index}">Tiempo en este estado (segundos):</label>
+                        <input type="number" id="timeInput${index}" value="${light.duration || 30}" min="5" max="300" 
+                               onchange="setLightDuration(${index}, this.value)">
+                    </div>
+                    
+                    <div class="light-info">
+                        <div>Próximo cambio en:</div>
+                        <div class="countdown" id="countdown${index}">${light.duration || 30}s</div>
+                    </div>
+                    
+                    <button class="delete-btn" onclick="deleteTrafficLight(${index})">
+                        🗑️ Eliminar
+                    </button>
+                `;
+                
+                list.appendChild(lightElement);
+                
+                // Iniciar countdown si no está corriendo
+                if (!timers[index]) {
+                    startCountdown(index, light.duration || 30);
+                }
+            });
+        }
+
+        function addTrafficLight() {
+            const nameInput = document.getElementById('lightName');
+            const locationInput = document.getElementById('lightLocation');
+            const statusSelect = document.getElementById('initialStatus');
+            
+            const name = nameInput.value.trim();
+            const location = locationInput.value.trim();
+            const status = statusSelect.value;
+            
+            if (!name) {
+                alert('⚠️ Por favor, ingresá un nombre para el semáforo');
+                return;
+            }
+            
+            const newLight = {
+                id: Date.now(),
+                name: name,
+                location: location || null,
+                status: status,
+                duration: 30, // 30 segundos por defecto
+                lastChange: Date.now()
+            };
+            
+            trafficLights.push(newLight);
+            saveToLocalStorage();
+            loadTrafficLights();
+            
+            // Limpiar formulario
+            nameInput.value = '';
+            locationInput.value = '';
+            statusSelect.value = 'green';
+            
+            // Enfocar el nombre para el próximo
+            nameInput.focus();
+        }
+
+        function changeLightStatus(index, newStatus) {
+            if (trafficLights[index]) {
+                trafficLights[index].status = newStatus;
+                trafficLights[index].lastChange = Date.now();
+                
+                // Reiniciar countdown
+                if (timers[index]) {
+                    clearInterval(timers[index]);
+                }
+                startCountdown(index, trafficLights[index].duration);
+                
+                saveToLocalStorage();
+                loadTrafficLights();
+            }
+        }
+
+        function setLightDuration(index, duration) {
+            if (trafficLights[index]) {
+                const newDuration = parseInt(duration) || 30;
+                trafficLights[index].duration = newDuration;
+                
+                // Reiniciar countdown con nueva duración
+                if (timers[index]) {
+                    clearInterval(timers[index]);
+                }
+                startCountdown(index, newDuration);
+                
+                saveToLocalStorage();
+            }
+        }
+
+        function startCountdown(index, duration) {
+            let timeLeft = duration;
+            const countdownElement = document.getElementById(`countdown${index}`);
+            
+            if (countdownElement) {
+                countdownElement.textContent = `${timeLeft}s`;
+            }
+            
+            timers[index] = setInterval(() => {
+                timeLeft--;
+                
+                if (countdownElement) {
+                    countdownElement.textContent = `${timeLeft}s`;
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timers[index]);
+                    // Cambiar automáticamente al siguiente estado
+                    autoChangeLight(index);
+                }
+            }, 1000);
+        }
+
+        function autoChangeLight(index) {
+            if (!trafficLights[index]) return;
+            
+            const currentStatus = trafficLights[index].status;
+            let nextStatus;
+            
+            // Lógica de cambio automático: rojo → verde → amarillo → rojo
+            if (currentStatus === 'red') {
+                nextStatus = 'green';
+            } else if (currentStatus === 'green') {
+                nextStatus = 'yellow';
+            } else {
+                nextStatus = 'red';
+            }
+            
+            trafficLights[index].status = nextStatus;
+            trafficLights[index].lastChange = Date.now();
+            
+            // Reiniciar countdown
+            startCountdown(index, trafficLights[index].duration);
+            
+            saveToLocalStorage();
+            loadTrafficLights();
+        }
+
+        function deleteTrafficLight(index) {
+            if (confirm('¿Estás seguro de que querés eliminar este semáforo?')) {
+                // Parar el timer
+                if (timers[index]) {
+                    clearInterval(timers[index]);
+                    delete timers[index];
+                }
+                
+                trafficLights.splice(index, 1);
+                saveToLocalStorage();
+                loadTrafficLights();
+            }
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'green': 'Verde',
+                'yellow': 'Amarillo', 
+                'red': 'Rojo'
+            };
+            return statusMap[status] || 'Desconocido';
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('trafficLights', JSON.stringify(trafficLights));
+        }
+
+        // Cargar semáforos cuando se abre la página
+        document.addEventListener('DOMContentLoaded', loadTrafficLights);
+
+        // Permitir agregar con Enter
+        document.getElementById('lightName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTrafficLight();
+            }
+        });
+    </script>
+</body>
+</html>
